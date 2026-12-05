@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BriefReady — Turn Vague Briefs Into Clear Plans</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">Brief<span>Ready</span></div>
+        <div class="tagline">Clarity before commitment.</div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <span class="eyebrow">AI-POWERED BRIEF ANALYZER</span>
+            <h1>Turn vague briefs into <span>clear plans.</span></h1>
+            <p>Understand what's confirmed, identify what's unclear, and ask the right questions before starting a project.</p>
+        </section>
+
+        <section class="input-card">
+            <div class="section-heading">
+                <h2>Paste your client brief</h2>
+                <span>Required · 20–8,000 characters</span>
+            </div>
+
+            <textarea
+                id="briefInput"
+                maxlength="8000"
+                placeholder="Example: I need a modern website for my clothing business. It should look attractive and work on mobile..."
+            ></textarea>
+
+            <div class="input-footer">
+                <span id="charCount">0 / 8000</span>
+                <button id="analyzeBtn">Analyze Brief →</button>
+            </div>
+
+            <p id="errorMessage" class="error-message"></p>
+            <p id="loadingMessage" class="loading-message" hidden>
+                Analyzing your brief. This may take a few seconds...
+            </p>
+        </section>
+
+        <section id="resultsSection" hidden>
+            <div class="results-heading">
+                <div>
+                    <span class="eyebrow">ANALYSIS COMPLETE</span>
+                    <h2>Your brief breakdown</h2>
+                </div>
+                <button id="copyBtn" class="secondary-btn">Copy Results</button>
+            </div>
+
+            <div id="resultsContainer"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>BriefReady · Built by ClarityForge</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
