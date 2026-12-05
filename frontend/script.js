@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:8000/analyze";
+const API_URL = "https://briefready-api-iota.vercel.app/analyze";
 
 const briefInput = document.getElementById("briefInput");
 const analyzeBtn = document.getElementById("analyzeBtn");
