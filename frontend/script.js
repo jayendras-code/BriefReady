@@ -93,7 +93,26 @@ function escapeHTML(value) {
     })[char]);
 }
 
+
+function highlightEvidence(start, end) {
+    const briefInput = document.getElementById("briefInput");
+
+    if (!briefInput || start == null || end == null) {
+        return;
+    }
+
+    briefInput.focus();
+    briefInput.setSelectionRange(start, end);
+
+    briefInput.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
 // Findings
+
+
 function addFindingSection(title, items = []) {
     const card = document.createElement("div");
     card.className = "result-card";
@@ -104,18 +123,66 @@ function addFindingSection(title, items = []) {
         html += "<p>No items identified.</p>";
     } else {
         items.forEach(item => {
+            const location = item.evidence_location;
+            const isVerified = Boolean(location);
+
             html += `
-                <div class="result-item">
+                <div class="result-item ${isVerified ? "verified-finding" : "unverified-finding"}">
+
                     <strong>${escapeHTML(item.statement)}</strong>
-                    <p class="evidence">Evidence: "${escapeHTML(item.evidence)}"</p>
+
+                    <p class="evidence">
+                        Evidence: "${escapeHTML(item.evidence || "No verified quotation available.")}"
+                    </p>
+
+                    ${
+                        isVerified
+                            ? `
+                                <p class="evidence-status">
+                                    ✓ Exact quote found in original brief.
+                                </p>
+
+                                <button
+                                    type="button"
+                                    class="evidence-button"
+                                    data-start="${location.start}"
+                                    data-end="${location.end}">
+                                    View in original brief
+                                </button>
+                            `
+                            : `
+                                <p class="status-warning">
+                                    ⚠ UNVERIFIED — Supporting quotation not found.
+                                    Client confirmation is required.
+                                </p>
+                            `
+                    }
+
                     <p>${escapeHTML(item.explanation)}</p>
+
+                    <small>
+                        Quote matching verifies that the text exists;
+                        review the interpretation separately.
+                    </small>
                 </div>`;
         });
     }
 
     card.innerHTML = html;
+
+    card.querySelectorAll(".evidence-button").forEach(button => {
+        button.addEventListener("click", () => {
+            highlightEvidence(
+                Number(button.dataset.start),
+                Number(button.dataset.end)
+            );
+        });
+    });
+
     resultsContainer.appendChild(card);
 }
+
+
 
 // Missing information
 function addListSection(title, items = []) {
@@ -140,6 +207,7 @@ function addListSection(title, items = []) {
 
 // Deliverables checklist
 
+
 function addChecklistSection(title, items = []) {
     const card = document.createElement("div");
     card.className = "result-card";
@@ -154,6 +222,8 @@ function addChecklistSection(title, items = []) {
         ].includes(item.status)
             ? item.status
             : "Suggested";
+
+        const location = item.evidence_location;
 
         html += `
             <div class="result-item">
@@ -198,10 +268,36 @@ function addChecklistSection(title, items = []) {
                 </div>
 
                 <p class="evidence" data-evidence-index="${index}">
-                    ${item.evidence
-                        ? `Evidence: "${escapeHTML(item.evidence)}"`
-                        : "No direct evidence — client approval required."}
+                    ${
+                        item.evidence
+                            ? `Evidence: "${escapeHTML(item.evidence)}"`
+                            : "No direct evidence — client approval required."
+                    }
                 </p>
+
+                ${
+                    location
+                        ? `
+                            <p class="evidence-status">
+                                ✓ Exact quote found in original brief.
+                            </p>
+                            <button
+                                type="button"
+                                class="evidence-button"
+                                data-start="${location.start}"
+                                data-end="${location.end}">
+                                View in original brief
+                            </button>
+                        `
+                        : status === "Suggested"
+                            ? `
+                                <p class="status-warning">
+                                    ⚠ Not directly supported by the original brief.
+                                    Client approval required.
+                                </p>
+                            `
+                            : ""
+                }
 
                 <textarea
                     class="editable-field"
@@ -213,8 +309,19 @@ function addChecklistSection(title, items = []) {
     });
 
     card.innerHTML = html;
+
+    card.querySelectorAll(".evidence-button").forEach(button => {
+        button.addEventListener("click", () => {
+            highlightEvidence(
+                Number(button.dataset.start),
+                Number(button.dataset.end)
+            );
+        });
+    });
+
     resultsContainer.appendChild(card);
 }
+
 
 
 // Update edited deliverables
